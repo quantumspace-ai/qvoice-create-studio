@@ -1,0 +1,16 @@
+# Ignore node modules and Next.js build outputs
+node_modules/
+.next/
+out/
+dist/
+build/
+vendor/
+
+# Environment files
+.env*
+
+# OS / IDE files
+.DS_Store
+*.log
+.vscode/
+.idea/
