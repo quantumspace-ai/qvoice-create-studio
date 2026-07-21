@@ -1,53 +1,67 @@
-# QVoice Studio – AI Voice Engine for Marketing
+# QVoice Create Studio
 
-This repository contains a set of microservice endpoints powering **QVoice Studio**, an AI voice engine built by QuantumSpace. Use QVoice Studio to train your own voice models, generate custom audio clips, produce voice drops for campaigns, create ad concepts and video previews, and manage all voice assets for your brand.
+A compact set of **Next.js API route examples** extracted from a larger AI voice and creative-production system.
 
-## What's inside?
+The repository demonstrates how a product can coordinate voice-model jobs, preview generation, campaign voice drops, and structured advertising concepts behind a typed HTTP API. Proprietary infrastructure, authentication, persistence, and external provider integrations are intentionally not included.
 
-### `train/route.ts`
-Upload a short audio sample (e.g. 30–60 seconds) and spin up a custom voice model. The endpoint accepts multipart form data (`sample` field) along with parameters for mode (`personal` or `ghost`), pricing tier (`trial`, `three`, `fifteen`, `thirty`), voice name, ghost template ID and sample duration. The server saves your sample and records a training job. A trial tier is available once per organisation.
+## What this repository shows
 
-### `generate/route.ts`
-Generate an audio preview with your trained voice model. Send a JSON payload with `modelId`, `text` and optional `tone`. The endpoint validates that the model exists and returns a preview URL (by default a demo audio file) while recording a generation job. Use this to test your voice before full synthesis.
+- server-side Next.js route handlers written in TypeScript,
+- organisation-scoped request handling,
+- structured AI output for advertising concepts,
+- validation and predictable JSON responses,
+- voice-training and generation job orchestration,
+- separation between API routes and internal service modules,
+- safe use of environment-based configuration.
 
-### `drop/route.ts`
-Create a short voice “drop” for marketing campaigns. Provide your `modelId`, `text` and an optional `tag` and you’ll get back a record containing a demo audio URL. Ideal for generating catchphrases or product slogans with your brand’s voice.
+## Included endpoints
 
-### `ad/route.ts`
-Craft a complete video ad concept: summary, script, shot directions and CTA. Provide your `modelId`, a `prompt` describing the product and optional notes; the endpoint uses a large language model (e.g. Anthropic Claude) and your voice name to generate a structured ad concept, then records a preview with a demo video URL. Perfect for e‑commerce ads in vertical format.
+| Route | Responsibility |
+| --- | --- |
+| `train/route.ts` | Validates an uploaded sample and creates a voice-training job. |
+| `generate/route.ts` | Creates a preview-generation job for a selected voice model. |
+| `drop/route.ts` | Records short campaign-ready voice drops. |
+| `ad/route.ts` | Produces a structured advertising concept with script, shots, and CTA. |
+| `voices/route.ts` | Returns the organisation's available models, jobs, and creative assets. |
+| `demo/route.ts` | Exposes a static demonstration asset for product previews. |
 
-### `voices/route.ts`
-Retrieve all available ghost voices and your trained models, jobs, drops, ads and trial status in one call. Use this to build a dashboard or choose which model to use.
+## Architecture
 
-### `demo/route.ts`
-Returns a static demo voice with title, description, audio URL and transcript. Useful for showcasing QVoice Studio’s capabilities before training your own model.
+```mermaid
+flowchart LR
+    Client[Web or mobile client] --> API[Next.js route handlers]
+    API --> Auth[Organisation context]
+    API --> AI[LLM provider adapter]
+    API --> Store[Internal job and asset store]
+    AI --> API
+    Store --> API
+    API --> Client
+```
 
-## How to use
+The public code depends on internal modules such as authentication, provider adapters, pricing rules, and persistence. Those modules are deliberately omitted, so this repository should be treated as a **portfolio code sample**, not a standalone production deployment.
 
-These files are designed to be placed into a Next.js `/app/api/qvoice-studio` folder. Each `route.ts` implements an HTTP handler for a specific endpoint and relies on shared utilities (e.g. `getQVoiceState`, `recordTrainingJob`) that live in QuantumSpace’s internal libraries. To adapt for your own use:
+## Integration outline
 
-1. Copy the `qvoice-studio` directory into your Next.js project’s `/app/api` folder.
-2. Implement or stub the required imports in `@/lib/qvoice/*` and `@/lib/auth/*` as needed. In our original system these handle authentication, pricing tiers, ghost voices, database storage and trial logic.
-3. Provide environment variables or replace constants like `QVOICE_DEMO_VIDEO_URL` if you want to change default preview assets.
-4. Deploy your Next.js API and hit endpoints like `/qvoice-studio/train` or `/qvoice-studio/generate` with JSON or multipart requests.
+To adapt the routes inside another Next.js application:
 
-## Features
+1. Place them under `app/api/qvoice-studio/`.
+2. Implement the referenced authentication and storage adapters.
+3. Connect a supported voice or LLM provider on the server side.
+4. Configure provider credentials through environment variables.
+5. Add rate limiting, consent handling, retention rules, and audit logs before accepting real voice samples.
 
-- 🔊 **Personal voice training** with tiered pricing and trial limits.
-- 🎤 **Text‑to‑speech preview** generation with adjustable tone.
-- 📣 **Voice drops** for short, punchy clips in campaigns.
-- 🎬 **AI‑powered ad scripts** and video preview generation.
-- 📋 **Dashboard endpoint** to list voices, jobs and trial status.
-- 🧪 **Demo voice** to test before recording your own samples.
+Never expose provider credentials in client-side code or commit them to Git.
 
-## Why QVoice Studio?
+## Engineering considerations
 
-Most voice APIs are black boxes — you send text and get back a generic voice. QVoice Studio flips the script. Record your own voice, spin up a personal model in minutes and generate audio that sounds like you (or your brand ambassador). The additional ad and drop endpoints make it perfect for e‑commerce and marketing, giving you a full creative pipeline in one API.
+Voice systems process sensitive biometric-like material. A production implementation should include explicit consent, deletion and retention controls, access logging, tenant isolation, abuse prevention, and a clear policy for generated content.
+
+The sample routes also use demonstration media URLs in places where a production service would return provider-generated assets.
+
+## Status
+
+**Portfolio extraction / reference implementation.** The complete application and commercial infrastructure remain private.
 
 ## License
 
-MIT — see the [LICENSE](LICENSE) file for details. Use it, hack it, build your own voice engine.
-
----
-
-**Built by QuantumSpace – Building AI sh88 that saves time and prints money.**
+MIT — see [LICENSE](LICENSE).
